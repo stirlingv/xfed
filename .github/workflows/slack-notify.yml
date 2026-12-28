@@ -12,16 +12,22 @@ jobs:
       - name: Notify Slack of new deployment
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          # Passed through env, never pasted into the script: a commit message
+          # with quotes or parentheses broke the shell when it was inlined.
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          ACTOR: ${{ github.actor }}
+          COMMIT_SHA: ${{ github.sha }}
+          COMPARE_URL: ${{ github.event.compare }}
         run: |
           # Get commit message (first line only)
-          COMMIT_MSG=$(echo "${{ github.event.head_commit.message }}" | head -n 1)
+          COMMIT_MSG=$(printf '%s\n' "$HEAD_COMMIT_MESSAGE" | head -n 1)
 
           # Build the payload
           payload=$(jq -nc \
             --arg msg "$COMMIT_MSG" \
-            --arg actor "${{ github.actor }}" \
-            --arg sha "${{ github.sha }}" \
-            --arg compare "${{ github.event.compare }}" \
+            --arg actor "$ACTOR" \
+            --arg sha "$COMMIT_SHA" \
+            --arg compare "$COMPARE_URL" \
             '{
               "blocks": [
                 {
@@ -121,9 +127,10 @@ jobs:
         if: steps.health-check.outputs.healthy == 'false'
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          HTTP_STATUS: ${{ steps.health-check.outputs.status }}
         run: |
           payload=$(jq -nc \
-            --arg status "${{ steps.health-check.outputs.status }}" \
+            --arg status "$HTTP_STATUS" \
             '{
               "blocks": [
                 {
