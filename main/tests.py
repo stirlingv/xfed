@@ -329,6 +329,53 @@ class SetAsidePivotMigrationTests(TestCase):
         self.assertEqual(DynamicPage.objects.filter(slug="8a-tax-help").count(), 1)
 
 
+class SiteLayoutTests(TestCase):
+    """The design refresh: top navigation, hero copy, and template fixes."""
+
+    def test_hero_headline_leads_with_benefit_not_8a(self):
+        from .models import Banner
+
+        banner = Banner.objects.order_by("pk").first()
+        self.assertEqual(banner.heading, "Keep your SBA certification safe")
+        self.assertIn("8(a)", banner.subheading)
+
+        response = self.client.get("/")
+        self.assertContains(response, "<h1>Keep your SBA certification safe</h1>", html=True)
+        self.assertContains(response, 'class="hero-checklist"')
+
+    def test_homepage_has_meta_description_and_no_stray_markup(self):
+        response = self.client.get("/")
+        content = response.content.decode()
+        self.assertIn('<meta name="description"', content)
+        self.assertNotIn('">>', content)
+        self.assertNotIn('user-scalable=no', content)
+
+    def test_no_placeholder_social_icons_when_none_configured(self):
+        from .models import SocialMediaLink
+
+        SocialMediaLink.objects.all().delete()
+        response = self.client.get("/")
+        self.assertNotContains(response, "fa-snapchat-ghost")
+        self.assertNotContains(response, 'class="icons site-footer-social"')
+
+    def test_footer_shows_current_year(self):
+        from django.utils import timezone
+
+        response = self.client.get("/")
+        self.assertContains(response, f"&copy; {timezone.now().year} HireXFed")
+
+    def test_sidebar_replaced_by_top_navigation(self):
+        response = self.client.get("/")
+        self.assertContains(response, 'class="site-nav"')
+        self.assertNotContains(response, 'id="sidebar"')
+
+    def test_dynamic_page_has_single_main_landmark(self):
+        response = self.client.get("/8a-tax-help/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.decode().count('id="main"'), 1)
+        self.assertContains(response, '<meta name="description"')
+
+
 class IntakeSubmissionValidationFeedbackTests(TestCase):
     def setUp(self):
         self.form = IntakeForm.objects.create(

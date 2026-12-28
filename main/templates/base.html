@@ -1,59 +1,113 @@
 <!DOCTYPE HTML>
 {% load static %}
 <!--
-	Editorial by HTML5 UP
+	Based on Editorial by HTML5 UP
 	html5up.net | @ajlkn
 	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
 -->
-<html>
+<html lang="en">
 	<head>
 		<title>{% block title %}HireXFed | 8(a) &amp; Set-Aside Small Business Tax Experts{% endblock %}</title>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		{% block meta %}
+		<meta name="description" content="Former IRS agents who keep 8(a) and set-aside small businesses SBA-review-ready: contractor tax prep, SBA annual review support, and IRS representation.">
+		{% endblock %}
+		<meta property="og:site_name" content="HireXFed">
+		<meta property="og:type" content="website">
+		<meta property="og:title" content="HireXFed | Former IRS Experts for 8(a) &amp; Set-Aside Small Businesses">
+		<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/xfed_logo.png' %}">
+		<meta name="theme-color" content="#002543">
 
 		<!-- Favicon -->
 		<link rel="icon" type="image/x-icon" href="{% static 'images/favicon_io/favicon.ico' %}">
 		<link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon_io/favicon-32x32.png' %}">
 		<link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon_io/favicon-16x16.png' %}">
 		<link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon_io/apple-touch-icon.png' %}">
-		<link rel="manifest" href="{% static 'images/favicon_io/site.webmanifest' %}">>
+		<link rel="manifest" href="{% static 'images/favicon_io/site.webmanifest' %}">
 
 		<!-- Font Awesome 5 (required for template icons) -->
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 		<link rel="stylesheet" href="{% static 'assets/css/main.css' %}">
+		<link rel="stylesheet" href="{% static 'assets/css/site.css' %}">
 		{% block extra_css %}{% endblock %}
 	</head>
 	<body class="is-preload">
+
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		<!-- Announcement: the first "News & Updates" item from the admin -->
+		{% with announcement=mini_posts|first %}
+			{% if announcement %}
+				<div class="announcement-bar">
+					<p>{{ announcement.description }} <a href="/intake/client-consultation/">Get help</a></p>
+				</div>
+			{% endif %}
+		{% endwith %}
+
+		<!-- Site header -->
+		<header class="site-header" id="site-header">
+			<div class="site-header-inner">
+				<a href="{% url 'index' %}" class="site-brand" aria-label="HireXFed home">
+					<img src="{% static 'images/xfed_mark.png' %}" alt="" width="40" height="40" />
+					<span class="site-brand-text">
+						<span class="site-brand-name">HireXFed</span>
+						<span class="site-brand-tagline">Former IRS experts</span>
+					</span>
+				</a>
+
+				<button class="site-nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+					<span class="site-nav-toggle-bars" aria-hidden="true"></span>
+					<span class="site-nav-toggle-label">Menu</span>
+				</button>
+
+				<nav class="site-nav" id="site-nav" aria-label="Main">
+					<ul class="site-nav-list">
+						{% block navigation_menu %}
+							{% for nav_item in nav_items %}
+								{% if nav_item.url != '/' and nav_item.url != '/intake/client-consultation/' %}
+									{% if nav_item.children.exists %}
+										<li class="has-children">
+											<div class="site-nav-parent">
+												<a href="{{ nav_item.url }}"{% if nav_item.opens_new_window %} target="_blank" rel="noopener"{% endif %}>{{ nav_item.title }}</a>
+												<button class="site-nav-sub-toggle" type="button" aria-expanded="false" aria-label="Show {{ nav_item.title }} pages"></button>
+											</div>
+											<ul class="site-nav-sub">
+												{% for sub_item in nav_item.children.all %}
+													{% if sub_item.is_active %}
+														<li><a href="{{ sub_item.url }}"{% if sub_item.opens_new_window %} target="_blank" rel="noopener"{% endif %}>{{ sub_item.title }}</a></li>
+													{% endif %}
+												{% endfor %}
+											</ul>
+										</li>
+									{% else %}
+										<li><a href="{{ nav_item.url }}"{% if nav_item.opens_new_window %} target="_blank" rel="noopener"{% endif %}>{{ nav_item.title }}</a></li>
+									{% endif %}
+								{% endif %}
+							{% empty %}
+								<li><a href="/8a-tax-help/">8(a) Tax Help</a></li>
+								<li><a href="/services/">Services</a></li>
+								<li><a href="/about/">About</a></li>
+								<li><a href="/intake/contact-us/">Contact Us</a></li>
+							{% endfor %}
+
+							<!-- Dynamic Pages in Navigation -->
+							{% for page in dynamic_nav_pages %}
+								<li><a href="{{ page.get_absolute_url }}">{{ page.title }}</a></li>
+							{% endfor %}
+						{% endblock %}
+						<li class="site-nav-cta"><a href="/intake/client-consultation/" class="button primary">Free consultation</a></li>
+					</ul>
+				</nav>
+			</div>
+		</header>
 
 		<!-- Wrapper -->
 			<div id="wrapper">
 
 				<!-- Main -->
-					<div id="main">
+					<main id="main">
 						<div class="inner">
-
-							<!-- Header -->
-								<header id="header">
-									<a href="{% url 'index' %}" class="logo">
-										{% block header_logo %}
-											<strong>HireXFed:</strong> Former IRS Experts for 8(a) &amp; Set-Aside Small Businesses
-										{% endblock %}
-									</a>
-									<ul class="icons">
-										{% block social_icons %}
-											{% for social_link in social_links %}
-												<li><a href="{{ social_link.url }}" class="icon brands fa-{{ social_link.platform }}" target="_blank"><span class="label">{{ social_link.get_platform_display }}</span></a></li>
-											{% empty %}
-												<!-- Default social icons if none configured -->
-												<li><a href="#" class="icon brands fa-twitter"><span class="label">Twitter</span></a></li>
-												<li><a href="#" class="icon brands fa-facebook-f"><span class="label">Facebook</span></a></li>
-												<li><a href="#" class="icon brands fa-snapchat-ghost"><span class="label">Snapchat</span></a></li>
-												<li><a href="#" class="icon brands fa-instagram"><span class="label">Instagram</span></a></li>
-												<li><a href="#" class="icon brands fa-medium-m"><span class="label">Medium</span></a></li>
-											{% endfor %}
-										{% endblock %}
-									</ul>
-								</header>
 
 							<!-- Main Content -->
 								{% block content %}
@@ -61,166 +115,47 @@
 								{% endblock %}
 
 						</div>
-					</div>
-
-				<!-- Sidebar -->
-					<div id="sidebar">
-						<div class="inner">
-
-							<!-- Search -->
-								<section id="search" class="alt">
-									<form method="post" action="#">
-										{% csrf_token %}
-										<input type="text" name="query" id="query" placeholder="Search" />
-									</form>
-								</section>
-
-							<!-- Menu -->
-								<nav id="menu">
-									<header class="major">
-										<h2>Menu</h2>
-									</header>
-									<ul>
-										{% block navigation_menu %}
-											{% for nav_item in nav_items %}
-												<li{% if nav_item.children.exists %} class="has-children" data-menu-id="{{ nav_item.url }}"{% endif %}>
-													{% if nav_item.children.exists %}
-														<div class="menu-parent">
-															<a class="menu-link" href="{{ nav_item.url }}">{{ nav_item.title }}</a>
-															<button class="opener" type="button" aria-label="Toggle submenu for {{ nav_item.title }}"></button>
-														</div>
-														<ul>
-															{% for sub_item in nav_item.children.all %}
-																{% if sub_item.is_active %}
-																	<li><a href="{{ sub_item.url }}">{{ sub_item.title }}</a></li>
-																{% endif %}
-															{% endfor %}
-														</ul>
-													{% else %}
-														<a href="{{ nav_item.url }}">{{ nav_item.title }}</a>
-													{% endif %}
-												</li>
-											{% empty %}
-												<!-- Default navigation if none configured -->
-												<li><a href="{% url 'index' %}">Homepage</a></li>
-												<li><a href="{% url 'generic' %}">Generic</a></li>
-												<li><a href="{% url 'elements' %}">Elements</a></li>
-												<li>
-													<span class="opener">Services Menu (Admin Configurable)</span>
-													<ul>
-														<li><a href="#">Tax Preparation</a></li>
-														<li><a href="#">Financial Planning</a></li>
-														<li><a href="#">Business Consulting</a></li>
-														<li><a href="#">Veterans Services</a></li>
-													</ul>
-												</li>
-												<li><a href="#">About Us</a></li>
-												<li><a href="/intake/contact-us/">Contact</a></li>
-												<li>
-													<span class="opener">Resources (Admin Configurable)</span>
-													<ul>
-														<li><a href="#">Tax Documents</a></li>
-														<li><a href="#">Forms & Checklists</a></li>
-														<li><a href="#">Planning Tools</a></li>
-														<li><a href="#">Client Portal</a></li>
-													</ul>
-												</li>
-												<li><a href="#">News & Updates</a></li>
-												<li><a href="#">Client Testimonials</a></li>
-												<li><a href="#">Schedule Appointment</a></li>
-											{% endfor %}
-
-											<!-- Dynamic Pages in Navigation -->
-											{% for page in dynamic_nav_pages %}
-												<li><a href="{{ page.get_absolute_url }}">{{ page.title }}</a></li>
-											{% endfor %}
-										{% endblock %}
-									</ul>
-								</nav>
-
-							<!-- Mini Posts Section -->
-								<section>
-									<header class="major">
-										{% block mini_posts_title %}
-											<h2>News & Updates</h2>
-										{% endblock %}
-									</header>
-									<div class="mini-posts">
-										{% block mini_posts %}
-											{% for mini_post in mini_posts %}
-												<article>
-													{% if mini_post.image %}
-														<a href="#" class="image"><img src="{{ mini_post.image.url }}" alt="" /></a>
-													{% endif %}
-													<p>{{ mini_post.description }}</p>
-												</article>
-											{% empty %}
-												<!-- Default mini posts if none configured -->
-												<article>
-													<p>📅 <strong>Tax Season 2025:</strong> Key deadlines approaching. Get prepared early with our expert guidance.</p>
-												</article>
-												<article>
-													<p>🆕 <strong>Now Accepting Clients:</strong> Our former IRS agents are ready to help with your tax issues.</p>
-												</article>
-												<article>
-													<p>💡 <strong>Did You Know?</strong> You may qualify for penalty abatement. Ask us how during your free consultation.</p>
-												</article>
-											{% endfor %}
-										{% endblock %}
-									</div>
-									<ul class="actions">
-										<li><a href="/intake/client-consultation/" class="button">{% block mini_posts_button %}Get Help{% endblock %}</a></li>
-									</ul>
-								</section>
-
-							<!-- Contact Section -->
-								<section>
-									<header class="major">
-										{% block contact_title %}
-											<h2>Get in touch</h2>
-										{% endblock %}
-									</header>
-									{% block contact_description %}
-										<p>Ready to resolve your tax issues? Contact HireXFed today for a confidential consultation with a former IRS expert.</p>
-									{% endblock %}
-									<ul class="contact">
-										{% block contact_info %}
-											{% if contact_info %}
-												<li class="icon solid fa-envelope"><a href="/intake/contact-us/">Send us a message</a></li>
-												<li class="icon solid fa-calendar-check"><a href="/intake/client-consultation/">Request a Callback</a></li>
-												<li class="icon solid fa-home">{{ contact_info.address|linebreaks }}</li>
-											{% else %}
-												<!-- Default contact info if none configured -->
-												<li class="icon solid fa-envelope"><a href="/intake/contact-us/">Send us a message</a></li>
-												<li class="icon solid fa-calendar-check"><a href="/intake/client-consultation/">Request a Callback</a></li>
-												<li class="icon solid fa-home">Serving clients nationwide<br />
-												Remote consultations available</li>
-											{% endif %}
-										{% endblock %}
-									</ul>
-								</section>
-
-							<!-- Sidebar Extra Content -->
-								{% block sidebar_extra %}
-								<!-- Additional sidebar content can be added here in child templates -->
-								{% endblock %}
-
-							<!-- Footer -->
-								<footer id="footer">
-									{% block footer %}
-										{% if footer %}
-											<p class="copyright">{{ footer.copyright }}{% if footer.demo_images_link %} Demo Images: <a href="{{ footer.demo_images_link }}">Unsplash</a>.{% endif %}{% if footer.design_link %} Design: <a href="{{ footer.design_link }}">HTML5 UP</a>.{% endif %}</p>
-										{% else %}
-											<!-- Default footer if none configured -->
-											<p class="copyright">&copy; 2025 HireXFed. All rights reserved. Former federal expertise, working for you.</p>
-										{% endif %}
-									{% endblock %}
-								</footer>
-
-						</div>
-					</div>
+					</main>
 
 			</div>
+
+		<!-- Footer -->
+		<footer class="site-footer" id="footer">
+			<div class="site-footer-inner">
+				<div class="site-footer-col site-footer-about">
+					<p class="site-footer-brand">HireXFed</p>
+					<p>Former IRS experts helping 8(a) and set-aside small businesses stay SBA-review-ready. Confidential consultations, nationwide.</p>
+					{% if social_links %}
+						<ul class="icons site-footer-social">
+							{% for social_link in social_links %}
+								<li><a href="{{ social_link.url }}" class="icon brands fa-{{ social_link.platform }}" target="_blank" rel="noopener"><span class="label">{{ social_link.get_platform_display }}</span></a></li>
+							{% endfor %}
+						</ul>
+					{% endif %}
+				</div>
+
+				<div class="site-footer-col">
+					<p class="site-footer-heading">Get in touch</p>
+					<ul class="site-footer-links">
+						<li><span class="icon solid fa-envelope" aria-hidden="true"></span> <a href="/intake/contact-us/">Send us a message</a></li>
+						<li><span class="icon solid fa-calendar-check" aria-hidden="true"></span> <a href="/intake/client-consultation/">Request a callback</a></li>
+						<li><span class="icon solid fa-map-marker-alt" aria-hidden="true"></span>
+							<span>{% if contact_info and contact_info.address %}{{ contact_info.address|linebreaksbr }}{% else %}Serving clients nationwide<br />Remote consultations available{% endif %}</span>
+						</li>
+					</ul>
+				</div>
+
+				<div class="site-footer-col">
+					<p class="site-footer-heading">Former federal employee?</p>
+					<p>Join our network of experts and work on your own schedule.</p>
+					<a href="/intake/join-our-team/" class="button small site-footer-button">Apply to join</a>
+				</div>
+			</div>
+
+			<div class="site-footer-bottom">
+				<p class="copyright">&copy; {% now "Y" %} HireXFed. All rights reserved. Former federal expertise, working for you.</p>
+			</div>
+		</footer>
 
 		<!-- Scripts -->
 			<script src="{% static 'assets/js/jquery.min.js' %}"></script>

@@ -1,36 +1,43 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}XFED Tax Solutions{% endblock %}
+{% block title %}HireXFed | Former IRS Experts for 8(a) &amp; Set-Aside Small Businesses{% endblock %}
 
 {% block content %}
-<!-- Banner -->
-<section id="banner">
-	<div class="content">
-		<header>
-			<h1>{{ banner.heading|default:"XFED Tax Solutions" }}</h1>
-			<p>{{ banner.subheading|default:"Former Feds Making The System Work For You!" }}</p>
-		</header>
-		<p>{{ banner.description1|default:"XFED Tax Solutions is committed to providing efficient and effective tax and tax related services to America's taxpayer population."|safe }}</p>
-		<p>{{ banner.description2|default:"Whether you are an individual or business or both, America's largest network of former IRS tax professionals can provide the services you need."|safe }}</p>
-		<p>{{ banner.description3|default:"For specific information about how we can help you, please fill out our <a href='#'>brief questionnaire</a> or call us at [Justin's Personal Cell Phone Number]."|safe }}</p>
-		<ul class="actions">
-			<li>
-				<a href="{{ banner.button_link|default:'#' }}" class="button big">
-					{{ banner.button_text|default:"Learn More" }}
-				</a>
-			</li>
+<!-- Hero -->
+<section id="hero" class="hero">
+	<div class="hero-content">
+		{% if banner.subheading %}<p class="hero-eyebrow">{{ banner.subheading }}</p>{% endif %}
+		<h1>{{ banner.heading }}</h1>
+		{% if banner.description1 %}<p class="hero-lead">{{ banner.description1|safe }}</p>{% endif %}
+		{% if banner.description2 %}<p class="hero-sub">{{ banner.description2|safe }}</p>{% endif %}
+		<ul class="actions hero-actions">
+			<li><a href="{{ banner.button_link|default:'/intake/client-consultation/' }}" class="button primary large">{{ banner.button_text|default:"Get a free consultation" }}</a></li>
+			<li><a href="/how-it-works/" class="button large hero-secondary">See how it works</a></li>
 		</ul>
+		<ul class="hero-proof">
+			<li><span class="icon solid fa-user-shield" aria-hidden="true"></span> Former IRS agents</li>
+			<li><span class="icon solid fa-clock" aria-hidden="true"></span> Reply within 24 hours</li>
+			<li><span class="icon solid fa-map-marker-alt" aria-hidden="true"></span> Serving clients nationwide</li>
+		</ul>
+		{% if banner.description3 %}<p class="hero-note">{{ banner.description3|safe }}</p>{% endif %}
 	</div>
-	{% if banner.image %}
-	<span class="image object">
-		<img src="{{ banner.image }}" alt="" />
-	</span>
-	{% else %}
-	<span class="image object">
-		<img src="{% static 'images/xfed_logo.png' %}" alt="XFED Tax Solutions" />
-	</span>
-	{% endif %}
+
+	<aside class="hero-card" aria-label="SBA annual review checklist">
+		{% if banner.image %}
+			<img src="{{ banner.image.url }}" alt="" class="hero-card-image" />
+		{% else %}
+			<p class="hero-card-kicker">SBA annual review</p>
+			<h2>Is your file ready?</h2>
+			<ul class="hero-checklist">
+				<li>Business tax returns</li>
+				<li>Personal returns for disadvantaged owners</li>
+				<li>Current financial statements</li>
+				<li>Three years of records, ready on demand</li>
+			</ul>
+			<a href="/8a-annual-review-tax-checklist/" class="hero-card-link">Get the full checklist <span class="icon solid fa-arrow-right" aria-hidden="true"></span></a>
+		{% endif %}
+	</aside>
 </section>
 
 <!-- Former Federal Employee CTA -->

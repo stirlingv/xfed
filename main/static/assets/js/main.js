@@ -69,253 +69,54 @@
 
 				});
 
-	// Sidebar.
-		var $sidebar = $('#sidebar'),
-			$sidebar_inner = $sidebar.children('.inner');
+	// Site navigation.
+		var $header = $('#site-header'),
+			$nav = $('#site-nav'),
+			$navToggle = $header.find('.site-nav-toggle');
 
-		// Inactive by default on <= large.
-			breakpoints.on('<=large', function() {
-				$sidebar.addClass('inactive');
-			});
-
-			breakpoints.on('>large', function() {
-				$sidebar.removeClass('inactive');
-			});
-
-		// Hack: Workaround for Chrome/Android scrollbar position bug.
-			if (browser.os == 'android'
-			&&	browser.name == 'chrome')
-				$('<style>#sidebar .inner::-webkit-scrollbar { display: none; }</style>')
-					.appendTo($head);
-
-		// Toggle.
-			$('<a href="#sidebar" class="toggle">Toggle</a>')
-				.appendTo($sidebar)
-				.on('click', function(event) {
-
-					// Prevent default.
-						event.preventDefault();
-						event.stopPropagation();
-
-					// Toggle.
-						$sidebar.toggleClass('inactive');
-
-				});
-
-		// Events.
-
-			// Link clicks.
-				$sidebar.on('click', 'a', function(event) {
-
-					// >large? Bail.
-						if (breakpoints.active('>large'))
-							return;
-
-					// Vars.
-						var $a = $(this),
-							href = $a.attr('href'),
-							target = $a.attr('target');
-
-					// Prevent default.
-						event.preventDefault();
-						event.stopPropagation();
-
-					// Check URL.
-						if (!href || href == '#' || href == '')
-							return;
-
-					// Hide sidebar.
-						$sidebar.addClass('inactive');
-
-					// Redirect to href.
-						setTimeout(function() {
-
-							if (target == '_blank')
-								window.open(href);
-							else
-								window.location.href = href;
-
-						}, 500);
-
-				});
-
-			// Prevent certain events inside the panel from bubbling.
-				$sidebar.on('click touchend touchstart touchmove', function(event) {
-
-					// >large? Bail.
-						if (breakpoints.active('>large'))
-							return;
-
-					// Prevent propagation.
-						event.stopPropagation();
-
-				});
-
-			// Hide panel on body click/tap.
-				$body.on('click touchend', function(event) {
-
-					// >large? Bail.
-						if (breakpoints.active('>large'))
-							return;
-
-					// Deactivate.
-						$sidebar.addClass('inactive');
-
-				});
-
-		// Scroll lock.
-		// Note: If you do anything to change the height of the sidebar's content, be sure to
-		// trigger 'resize.sidebar-lock' on $window so stuff doesn't get out of sync.
-
-			$window.on('load.sidebar-lock', function() {
-
-				var sh, wh, st;
-
-				// Reset scroll position to 0 if it's 1.
-					if ($window.scrollTop() == 1)
-						$window.scrollTop(0);
-
-				$window
-					.on('scroll.sidebar-lock', function() {
-
-						var x, y;
-
-						// <=large? Bail.
-							if (breakpoints.active('<=large')) {
-
-								$sidebar_inner
-									.data('locked', 0)
-									.css('position', '')
-									.css('top', '');
-
-								return;
-
-							}
-
-						// Calculate positions.
-							x = Math.max(sh - wh, 0);
-							y = Math.max(0, $window.scrollTop() - x);
-
-						// Lock/unlock.
-							if ($sidebar_inner.data('locked') == 1) {
-
-								if (y <= 0)
-									$sidebar_inner
-										.data('locked', 0)
-										.css('position', '')
-										.css('top', '');
-								else
-									$sidebar_inner
-										.css('top', -1 * x);
-
-							}
-							else {
-
-								if (y > 0)
-									$sidebar_inner
-										.data('locked', 1)
-										.css('position', 'fixed')
-										.css('top', -1 * x);
-
-							}
-
-					})
-					.on('resize.sidebar-lock', function() {
-
-						// Calculate heights.
-							wh = $window.height();
-							sh = $sidebar_inner.outerHeight() + 30;
-
-						// Trigger scroll.
-							$window.trigger('scroll.sidebar-lock');
-
-					})
-					.trigger('resize.sidebar-lock');
-
-				});
-
-	// Menu.
-		var $menu = $('#menu'),
-			$menu_openers = $menu.children('ul').find('.opener');
-
-		var storageKey = 'xfed_menu_open';
-
-		var readOpenMenuIds = function() {
-			try {
-				return JSON.parse(localStorage.getItem(storageKey)) || [];
-			} catch (e) {
-				return [];
-			}
+		var closeNav = function() {
+			$header.removeClass('nav-open');
+			$navToggle.attr('aria-expanded', 'false');
 		};
 
-		var writeOpenMenuIds = function(ids) {
-			try {
-				localStorage.setItem(storageKey, JSON.stringify(ids));
-			} catch (e) {
-				// Ignore storage failures.
-			}
-		};
-
-		var updateStoredMenus = function($parent, isOpen) {
-			var id = $parent.data('menu-id');
-			if (!id)
-				return;
-
-			var ids = readOpenMenuIds();
-			if (isOpen) {
-				if (ids.indexOf(id) === -1)
-					ids.push(id);
-			} else {
-				ids = ids.filter(function(value) { return value !== id; });
-			}
-			writeOpenMenuIds(ids);
-		};
-
-		var hydrateMenus = function() {
-			var ids = readOpenMenuIds();
-			if (!ids.length)
-				return;
-
-			$menu.children('ul').find('li.has-children').each(function() {
-				var $parent = $(this);
-				if (ids.indexOf($parent.data('menu-id')) !== -1)
-					$parent.addClass('is-open');
+		// Mobile menu button.
+			$navToggle.on('click', function(event) {
+				event.preventDefault();
+				var isOpen = !$header.hasClass('nav-open');
+				$header.toggleClass('nav-open', isOpen);
+				$navToggle.attr('aria-expanded', isOpen ? 'true' : 'false');
 			});
-		};
 
-		hydrateMenus();
-
-		// Openers.
-			$menu_openers.each(function() {
-
-				var $this = $(this);
-
-				$this.on('click', function(event) {
-					// Prevent default.
-						event.preventDefault();
-
-					// Toggle.
-						var $parent = $this.closest('li');
-						$parent.toggleClass('is-open');
-						updateStoredMenus($parent, $parent.hasClass('is-open'));
-
-					// Trigger resize (sidebar lock).
-						$window.triggerHandler('resize.sidebar-lock');
-
-				});
-
-				$this.on('keydown', function(event) {
-					if (event.key !== 'Enter' && event.key !== ' ') {
-						return;
-					}
-
-					event.preventDefault();
-					var $parent = $this.closest('li');
-					$parent.toggleClass('is-open');
-					updateStoredMenus($parent, $parent.hasClass('is-open'));
-					$window.triggerHandler('resize.sidebar-lock');
-				});
-
+		// Submenu buttons (dropdowns on desktop, expanders on mobile).
+			$nav.on('click', '.site-nav-sub-toggle', function(event) {
+				event.preventDefault();
+				event.stopPropagation();
+				var $li = $(this).closest('li'),
+					isOpen = !$li.hasClass('is-open');
+				$li.siblings('.is-open').removeClass('is-open')
+					.find('.site-nav-sub-toggle').attr('aria-expanded', 'false');
+				$li.toggleClass('is-open', isOpen);
+				$(this).attr('aria-expanded', isOpen ? 'true' : 'false');
 			});
+
+		// Close open menus on outside click or Escape.
+			$(document).on('click', function(event) {
+				if (!$(event.target).closest('#site-header').length) {
+					$nav.find('li.is-open').removeClass('is-open')
+						.find('.site-nav-sub-toggle').attr('aria-expanded', 'false');
+					closeNav();
+				}
+			});
+
+			$(document).on('keydown', function(event) {
+				if (event.key === 'Escape') {
+					$nav.find('li.is-open').removeClass('is-open')
+						.find('.site-nav-sub-toggle').attr('aria-expanded', 'false');
+					closeNav();
+				}
+			});
+
+		// Reset the mobile menu when the window grows past the mobile breakpoint.
+			breakpoints.on('>medium', closeNav);
 
 })(jQuery);

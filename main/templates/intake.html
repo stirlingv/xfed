@@ -1,11 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ form.title }} - XFED Tax Solutions{% endblock %}
+{% block title %}{{ form.title }} | HireXFed{% endblock %}
 
 {% block meta %}
     {% if form.description %}
     <meta name="description" content="{{ form.description|truncatechars:160 }}">
+    {% else %}
+    {{ block.super }}
     {% endif %}
 {% endblock %}
 

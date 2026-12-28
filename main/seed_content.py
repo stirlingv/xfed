@@ -6,23 +6,22 @@ primary audience is owners of 8(a) and other set-aside small businesses;
 general tax help remains available but secondary.
 """
 
+# The headline leads with the benefit; "8(a)" lives in the eyebrow line above
+# it, because a parenthesized "8(a)" set as a big slab-serif headline reads
+# like a typo or a rendering glitch. Applied to production by migration 0018.
 PIVOT_BANNER = {
-    'heading': "8(a) Tax Experts",
-    'subheading': "Former IRS Pros, On Your Side",
+    'heading': "Keep your SBA certification safe",
+    'subheading': "Former IRS experts for 8(a) & set-aside businesses",
     'description1': (
-        "Your 8(a) certification depends on clean records, not just a happy "
-        "IRS. We keep your returns and books SBA-review-ready."
-    ),
-    'description2': (
         "SBA reviews are intensifying, and firms without clean records are "
-        "losing certifications. Don't be one of them."
+        "losing their certifications. Our former IRS agents keep your tax "
+        "returns and books review-ready."
     ),
+    'description2': "",
     'description3': (
-        "<strong>General tax questions? Always welcome.</strong> "
-        "<a href='/intake/client-consultation/'>Request a free consultation</a> "
-        "— we reply within 24 hours."
+        "<strong>General tax questions?</strong> Those are welcome too."
     ),
-    'button_text': "Get 8(a) Tax Help",
+    'button_text': "Get a free consultation",
     'button_link': "/intake/client-consultation/",
 }
 

@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}{{ page.title }}{% endblock %}
+{% block title %}{{ page.title }} | HireXFed{% endblock %}
 
 {% block meta %}
     {% if page.meta_description %}
     <meta name="description" content="{{ page.meta_description }}">
+    {% else %}
+    {{ block.super }}
     {% endif %}
 {% endblock %}
 
 {% block content %}
-<!-- Main -->
-<div id="main">
     <!-- Dynamic Page Content -->
     <article class="post">
         <header>
@@ -61,5 +61,4 @@
             </div>
         {% endif %}
     </article>
-</div>
 {% endblock %}
