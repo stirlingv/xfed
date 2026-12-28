@@ -58,14 +58,16 @@ class Banner(models.Model):
         help_text="The first paragraph of text in the banner section"
     )
     description2 = models.TextField(
+        blank=True,
         default="Whether you are an individual or business or both, America's largest network of former IRS tax professionals can provide the services you need.",
         verbose_name="Second Description Paragraph",
-        help_text="The second paragraph of text in the banner section"
+        help_text="Optional. A second, smaller paragraph under the lead paragraph"
     )
     description3 = models.TextField(
+        blank=True,
         default="For specific information about how we can help you, please <a href='/intake/client-consultation/'>request a consultation</a> and one of our experts will contact you within 24 hours.",
         verbose_name="Third Description Paragraph",
-        help_text="The third paragraph of text in the banner section. You can include HTML links like <a href='#'>link text</a>"
+        help_text="Optional. A short note under the buttons. You can include HTML links like <a href='#'>link text</a>"
     )
     button_text = models.CharField(
         max_length=100,
