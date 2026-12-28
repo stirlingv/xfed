@@ -424,7 +424,10 @@ form input[type="submit"] {
 		min-width: 0;
 	}
 
-	.site-nav-list > li.is-open > .site-nav-sub {
+	/* Listed with :focus-within too, because the toggle keeps focus after a
+	   tap and the hide rule above would otherwise win. */
+	.site-nav-list > li.has-children.is-open > .site-nav-sub,
+	.site-nav-list > li.has-children.is-open:focus-within > .site-nav-sub {
 		display: block;
 	}
 
